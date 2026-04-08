@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIHAI - Mando de Autoridad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #050505; --gold: #d4af37; --bone: #f5f5f0; }
+        body { 
+            background: var(--bg); 
+            color: var(--bone); 
+            font-family: 'Montserrat', sans-serif; 
+            text-align: center; 
+            padding: 40px 20px; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        h1 { font-family: 'Noto Serif JP', serif; color: var(--gold); letter-spacing: 8px; font-size: 2rem; margin-bottom: 5px; }
+        .desc { color: #666; font-size: 0.6rem; letter-spacing: 3px; margin-bottom: 40px; text-transform: uppercase; }
+
+        .grid-comandos { display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; max-width: 400px; margin: 0 auto; }
+
+        /* Contenedor de cada fila de comando */
+        .comando-wrapper {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Botón de envío */
+        .btn-send {
+            flex-grow: 1;
+            background: linear-gradient(145deg, #111, #000);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 20px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .btn-send:active { background: var(--gold); color: black; transform: scale(0.98); }
+
+        /* Botón de eliminar */
+        .btn-delete {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #333;
+            color: #555;
+            width: 45px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        .btn-delete:hover { border-color: #800000; color: #ff4d4d; background: rgba(128, 0, 0, 0.1); }
+
+        /* Área de Creación */
+        .input-group { margin-top: 50px; border-top: 1px solid #222; padding-top: 30px; width: 100%; max-width: 400px; margin-left: auto; margin-right: auto; }
+        input { 
+            width: 100%; padding: 15px; background: #111; border: 1px solid #333; 
+            color: white; margin-bottom: 10px; font-family: 'Montserrat', sans-serif; 
+            text-align: center; border-radius: 0; outline: none;
+        }
+        input:focus { border-color: var(--gold); }
+        .btn-add { 
+            background: var(--gold); color: black; width: 100%; padding: 15px; 
+            font-weight: bold; cursor: pointer; border: none; letter-spacing: 1px; 
+            text-transform: uppercase; 
+        }
+        
+        .status { font-size: 0.6rem; color: #444; margin-top: 20px; font-style: italic; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <h1>教え</h1>
+    <p class="desc">MANDO DE VOLUNTAD DIRECTA</p>
+
+    <div class="grid-comandos" id="panel-principal">
+        <div class="comando-wrapper">
+            <button class="btn-send" onclick="enviar('🧎 ¡DOGEZA TOTAL! Al suelo, ahora mismo.')">1. DOGEZA TOTAL</button>
+            <button class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        <div class="comando-wrapper">
+            <button class="btn-send" onclick="enviar('🤫 VOTO DE SILENCIO ABSOLUTO. No hables hasta que yo te toque.')">2. ANULACIÓN DE VOZ</button>
+            <button class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        <div class="comando-wrapper">
+            <button class="btn-send" onclick="enviar('💰 RITUAL DE FINANZAS: Trae los tickets y rinde cuentas de rodillas.')">3. RENDICIÓN ECONÓMICA</button>
+            <button class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        <div class="comando-wrapper">
+            <button class="btn-send" onclick="enviar('🔒 PLACER BLOQUEADO. Tu cuerpo es mío, tu éxtasis me pertenece.')">4. CIERRE DE CUERPO</button>
+            <button class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        <div class="comando-wrapper">
+            <button class="btn-send" onclick="enviar('🔔 CAMPANAS: Ven a mi presencia de inmediato. Deja todo.')">5. CAMPANAS</button>
+            <button class="btn-delete" onclick="this.parentElement.remove()">✕</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="nuevo-comando-txt" placeholder="Dictar nueva orden personalizada...">
+        <button class="btn-add" onclick="crearBoton()">+ AGREGAR COMANDO AL PANEL</button>
+    </div>
+
+    <p id="status" class="status">Sincronizado con RuVantaBot para Pau...</p>
+
+    <script>
+        const TOKEN = "7723798586:AAGKk9rfpvNNpidJFrKUJxgAZy3zzQWZUyE"; 
+        const CHAT_ID = "8330859369"; 
+
+        function enviar(mensaje) {
+            const url = `https://api.telegram.org/bot${TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(mensaje)}`;
+            
+            fetch(url).then(res => {
+                if(res.ok) {
+                    document.getElementById('status').innerText = "Orden enviada con éxito.";
+                    setTimeout(() => { document.getElementById('status').innerText = "Sincronizado con RuVantaBot..."; }, 3000);
+                }
+            });
+        }
+
+        function crearBoton() {
+            const txt = document.getElementById('nuevo-comando-txt');
+            const val = txt.value.trim();
+            
+            if(val !== "") {
+                const panel = document.getElementById('panel-principal');
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'comando-wrapper';
+                
+                // Botón de envío
+                const nuevoBtn = document.createElement('button');
+                nuevoBtn.className = 'btn-send';
+                nuevoBtn.innerText = val.toUpperCase();
+                nuevoBtn.onclick = function() { enviar("📝 NUEVA ORDEN: " + val); };
+                
+                // Botón de eliminar
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-delete';
+                deleteBtn.innerHTML = "✕";
+                deleteBtn.onclick = function() { wrapper.remove(); };
+                
+                wrapper.appendChild(nuevoBtn);
+                wrapper.appendChild(deleteBtn);
+                panel.appendChild(wrapper);
+                
+                txt.value = "";
+                document.getElementById('status').innerText = "Comando añadido.";
+            }
+        }
+    </script>
+</body>
+</html>
